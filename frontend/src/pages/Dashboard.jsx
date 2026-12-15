@@ -1,12 +1,66 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TaskCard from "../components/TaskCard";
 import TaskForm from "../components/TaskForm";
-import React, { createContext, useContext, useEffect } from "react";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { jwtDecode } from "jwt-decode";
 export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
-  const [filter, setFilter] = useState("All");
-  const [selectedTask, setSelectedTask] = useState(null);
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+  const logout = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
 
+  useEffect(() => {
+    if (!token) navigate("/login");
+    axios
+      .get("http://localhost:8080/tasks")
+      .then((res) => setTasks(res.data))
+      .catch((err) => console.log(err));
+  }, []);
+  const saveTask = (form) => {
+    const decodedToken = jwtDecode(localStorage.getItem("token"));
+    axios
+      .post("http://localhost:8080/tasks/create", {
+        title: form.title,
+        description: form.description,
+        user: decodedToken.id,
+      })
+      .then(() => {
+        axios
+          .get("http://localhost:8080/tasks")
+          .then((res) => setTasks(res.data))
+          .catch((err) => console.log(err));
+      })
+      .catch((err) => console.log(err));
+  };
+  const deleteTask = (id) => {
+    axios
+      .delete("http://localhost:8080/tasks/delete/" + id)
+      .then(() => {
+        axios
+          .get("http://localhost:8080/tasks")
+          .then((res) => setTasks(res.data))
+          .catch((err) => console.log(err));
+      })
+      .catch((err) => console.log(err));
+  };
+  const changeStatus = (id, status) => {
+    axios
+      .put("http://localhost:8080/tasks/changeStatus/" + id, {
+        status: status,
+      })
+      .then(() => {
+        axios
+          .get("http://localhost:8080/tasks")
+          .then((res) => setTasks(res.data))
+          .catch((err) => console.log(err));
+      })
+      .catch((err) => console.log(err));
+  };
   return (
     <div className="dashboard-page">
       <header className="topbar">
@@ -17,7 +71,9 @@ export default function Dashboard() {
         <div className="user-menu">
           <span className="avatar"></span>
           <span className="user-name"></span>
-          <button className="button secondary small-button">Log out</button>
+          <button className="button secondary small-button" onClick={logout}>
+            Log out
+          </button>
         </div>
       </header>
 
@@ -33,25 +89,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="stats-grid">
-          <div className="stat-card">
-            <span>Total tasks</span>
-            <small>All your tasks</small>
-          </div>
-          <div className="stat-card">
-            <span>Pending</span>
-            <small>Waiting to start</small>
-          </div>
-          <div className="stat-card">
-            <span>In progress</span>
-            <small>Currently working on</small>
-          </div>
-          <div className="stat-card">
-            <span>Completed</span>
-            <small>Nicely done</small>
-          </div>
-        </section>
-
         <section className="workspace-grid">
           <div className="tasks-panel">
             <div className="section-heading">
@@ -59,16 +96,6 @@ export default function Dashboard() {
                 <p className="eyebrow">OVERVIEW</p>
                 <h2>Your tasks</h2>
               </div>
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                aria-label="Filter tasks"
-              >
-                <option>All</option>
-                <option>Pending</option>
-                <option>In Progress</option>
-                <option>Completed</option>
-              </select>
             </div>
             {tasks.length === 0 ? (
               <p className="muted">Loading tasks...</p>
@@ -78,7 +105,6 @@ export default function Dashboard() {
                   <TaskCard
                     key={task._id}
                     task={task}
-                    onEdit={setSelectedTask}
                     onDelete={deleteTask}
                     onStatusChange={changeStatus}
                   />
@@ -93,10 +119,7 @@ export default function Dashboard() {
             )}
           </div>
           <aside>
-            <TaskForm
-              selectedTask={selectedTask}
-              onCancel={() => setSelectedTask(null)}
-            />
+            <TaskForm onSave={saveTask} />
           </aside>
         </section>
         <footer className="footer">

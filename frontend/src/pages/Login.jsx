@@ -1,11 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
-import React, { createContext, useContext, useEffect } from "react";
+import React from "react";
+import { ToastContainer, toast } from "react-toastify";
 
 export default function Login() {
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
   const [form, setForm] = useState({ email: "", password: "" });
 
-  const submit = () => {};
+  useEffect(() => {
+    if (token) navigate("/");
+  }, []);
+  const submit = async (e) => {
+    e.preventDefault();
+    axios
+      .post("http://localhost:8080/users/login", {
+        email: form.email,
+        password: form.password,
+      })
+      .then((res) => {
+        localStorage.setItem("token", res.data.token);
+        navigate("/");
+      })
+      .catch((error) => {
+        toast.error(error.response.data.message);
+      });
+  };
 
   return (
     <main className="auth-page">
@@ -39,6 +60,7 @@ export default function Login() {
           Don't have an account? <Link to="/register">Create one</Link>
         </p>
       </form>
+      <ToastContainer />
     </main>
   );
 }

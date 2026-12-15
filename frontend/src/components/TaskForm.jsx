@@ -1,23 +1,11 @@
 import { useEffect, useState } from "react";
 import React from "react";
 
-const emptyForm = { title: "", description: "", status: "Pending" };
+const emptyForm = { title: "", description: "" };
 
-export default function TaskForm({ selectedTask, onSave, onCancel }) {
+export default function TaskForm({ onSave }) {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    setForm(
-      selectedTask
-        ? {
-            title: selectedTask.title,
-            description: selectedTask.description || "",
-            status: selectedTask.status,
-          }
-        : emptyForm,
-    );
-  }, [selectedTask]);
 
   function change(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -36,7 +24,7 @@ export default function TaskForm({ selectedTask, onSave, onCancel }) {
 
   return (
     <form className="task-form" onSubmit={submit}>
-      <h2>{selectedTask ? "Edit task" : "Create a task"}</h2>
+      <h2>Create a task</h2>
       <label>
         Title
         <input
@@ -58,23 +46,11 @@ export default function TaskForm({ selectedTask, onSave, onCancel }) {
           rows="3"
         />
       </label>
-      <label>
-        Status
-        <select name="status" value={form.status} onChange={change}>
-          <option>Pending</option>
-          <option>In Progress</option>
-          <option>Completed</option>
-        </select>
-      </label>
+
       <div className="form-actions">
         <button className="button primary" disabled={saving}>
-          {saving ? "Saving..." : selectedTask ? "Save changes" : "Add task"}
+          {saving ? "Saving..." : "Add task"}
         </button>
-        {selectedTask && (
-          <button type="button" className="button secondary" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
       </div>
     </form>
   );

@@ -1,4 +1,6 @@
-export default function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
+import React from "react";
+
+export default function TaskCard({ task, onDelete, onStatusChange }) {
   return (
     <article className="task-card">
       <div className="task-card-top">
@@ -11,13 +13,6 @@ export default function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
           <h3>{task.title}</h3>
         </div>
         <div className="task-actions">
-          <button
-            className="icon-button"
-            onClick={() => onEdit(task)}
-            aria-label="Edit task"
-          >
-            Edit
-          </button>
           <button
             className="icon-button danger-text"
             onClick={() => onDelete(task._id)}
@@ -33,7 +28,7 @@ export default function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
         <select
           aria-label={`Change status for ${task.title}`}
           value={task.status}
-          onChange={(event) => onStatusChange(task, event.target.value)}
+          onChange={(event) => onStatusChange(task._id, event.target.value)}
         >
           <option>Pending</option>
           <option>In Progress</option>
